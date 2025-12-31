@@ -1,0 +1,44 @@
+# Dependencies
+/node_modules
+/venv_boutique
+/dist
+
+# Build artifacts
+/build
+/dist
+/.parcel-cache
+/.vite
+/coverage
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Database
+boutique_orders_v2.db
+*.db
+*.db-journal
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Test scripts and results
+/test_*.py
+/test_results.json
+/edit_order_test_results.json
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Other
+.DS_Store
+Thumbs.db

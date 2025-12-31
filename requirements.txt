@@ -1,0 +1,23 @@
+# FastAPI framework for building APIs
+fastapi==0.100.0
+
+# ASGI server for running FastAPI
+uvicorn[standard]==0.20.0
+
+# SQL toolkit and Object-Relational Mapper
+sqlalchemy==2.0.0
+
+# Data validation and settings management
+pydantic==2.0.0
+
+# For parsing multipart/form-data requests (file uploads)
+python-multipart==0.0.5
+
+# For email validation in Pydantic models
+email-validator==2.0.0
+
+# For parsing dates and times
+python-dateutil==2.8.0
+
+# For making HTTP requests (can be useful for testing)
+requests==2.25.0
