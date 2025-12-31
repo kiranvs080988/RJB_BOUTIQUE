@@ -6,8 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { User, Calendar, IndianRupee, ArrowLeft, Upload, X, Image } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { apiService, CreateWorkOrderRequest } from "@/services/api";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useNavigate } from "react-router-dom";
@@ -179,10 +178,8 @@ const CreateOrder = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-8">
+    <DashboardLayout>
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
         <div className="flex items-center gap-4 mb-8">
           <Link to="/orders">
@@ -412,10 +409,8 @@ const CreateOrder = () => {
             </Button>
           </div>
         </form>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 
