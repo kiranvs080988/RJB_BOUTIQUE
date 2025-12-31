@@ -268,23 +268,18 @@ const EditOrder = () => {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4">
           <Button
             variant="outline"
             onClick={() => navigate("/orders")}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 rounded-lg"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Button>
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold">
-              Edit Order
-              <span className="text-gradient"> #{id}</span>
-            </h1>
-            <p className="text-lg text-muted-foreground mt-2">
-              Update work order details and billing information
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Edit Order #{id}</h1>
+            <p className="text-gray-600 mt-1">Update work order details and billing information</p>
           </div>
         </div>
 
@@ -296,7 +291,7 @@ const EditOrder = () => {
           <TabsContent value="details">
             <form onSubmit={handleSubmit} className="grid gap-8 mt-4">
               {/* Client Information */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <User className="w-5 h-5" />
@@ -323,7 +318,7 @@ const EditOrder = () => {
               </Card>
 
               {/* Order Details */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="w-5 h-5" />
@@ -491,7 +486,7 @@ const EditOrder = () => {
               </Card>
 
               {/* Billing Information */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <IndianRupee className="w-5 h-5" />
@@ -551,21 +546,19 @@ const EditOrder = () => {
               <div className="flex gap-4">
                 <Button
                   type="submit"
-                  variant="luxury"
-                  size="lg"
                   disabled={saving}
-                  className="flex items-center gap-2"
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm flex items-center gap-2"
                 >
                   <Save className="w-5 h-5" />
                   {saving ? "Updating..." : "Update Order"}
                 </Button>
-                
+
                 <Button
                   type="button"
                   variant="outline"
-                  size="lg"
                   onClick={() => navigate("/orders")}
                   disabled={saving}
+                  className="rounded-lg"
                 >
                   Cancel
                 </Button>
@@ -573,7 +566,7 @@ const EditOrder = () => {
             </form>
           </TabsContent>
           <TabsContent value="history">
-            <Card className="border-0 shadow-soft">
+            <Card className="border-0 shadow-md">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <History className="w-5 h-5" />

@@ -181,26 +181,21 @@ const CreateOrder = () => {
     <DashboardLayout>
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4">
           <Link to="/orders">
-            <Button variant="outline" size="icon">
+            <Button variant="outline" size="icon" className="rounded-lg">
               <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold mb-4">
-              Create New
-              <span className="text-gradient"> Order</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Create a new work order for your boutique
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Create New Order</h1>
+            <p className="text-gray-600 mt-1">Create a new work order for your boutique</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-8">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Client Information */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
@@ -257,7 +252,7 @@ const CreateOrder = () => {
           </Card>
 
           {/* Order Details */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
@@ -355,7 +350,7 @@ const CreateOrder = () => {
           </Card>
 
           {/* Billing Information */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <IndianRupee className="h-5 w-5" />
@@ -399,11 +394,10 @@ const CreateOrder = () => {
                 Cancel
               </Button>
             </Link>
-            <Button 
-              type="submit" 
-              variant="luxury" 
+            <Button
+              type="submit"
               disabled={loading || uploadingImage}
-              className="w-full sm:w-auto"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm"
             >
               {loading ? "Creating..." : "Create Order"}
             </Button>

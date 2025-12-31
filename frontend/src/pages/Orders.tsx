@@ -142,18 +142,13 @@ const Orders = () => {
     <DashboardLayout>
       <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold mb-4">
-              Work
-              <span className="text-gradient"> Orders</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Manage all your boutique work orders and track their progress
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Work Orders</h1>
+            <p className="text-gray-600 mt-1">Manage all your boutique work orders and track their progress</p>
           </div>
           <Link to="/create-order">
-            <Button variant="luxury" size="lg">
+            <Button className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm">
               <Plus className="w-5 h-5 mr-2" />
               Create Order
             </Button>
@@ -161,7 +156,7 @@ const Orders = () => {
         </div>
 
         {/* Filters */}
-        <Card className="mb-8 border-0 shadow-soft">
+        <Card className="border-0 shadow-md">
           <CardContent className="p-6">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1">
