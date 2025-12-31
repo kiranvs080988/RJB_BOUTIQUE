@@ -1,12 +1,36 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Search, ShoppingBag, User, Menu, X } from "lucide-react";
+import { Search, ShoppingBag, User, Menu, X, LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import Logo from "@/components/ui/logo";
+import { useUser } from "@/contexts/UserContext";
+import api from "@/services/api";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user } = useUser();
+
+  const handleLogout = async () => {
+    try {
+      await api.logout();
+      // Force page reload to reset auth state
+      window.location.reload();
+    } catch (error) {
+      console.error('Logout error:', error);
+      // Even if logout fails, clear session_id and reload to reset state
+      localStorage.removeItem('session_id');
+      window.location.reload();
+    }
+  };
 
   return (
     <header className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border shadow-soft">
@@ -33,6 +57,25 @@ const Header = () => {
             <Button asChild size="lg" style={{ backgroundColor: '#FFD700' }}>
               <Link to="/create-order" className="text-lg text-black">New Order</Link>
             </Button>
+
+            {/* User Dropdown */}
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="ghost" size="icon" className="ml-2">
+                  <User className="w-5 h-5" />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-56">
+                <DropdownMenuLabel>
+                  {user ? `${user.first_name} ${user.last_name}` : 'My Account'}
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem onClick={handleLogout} className="text-red-600 cursor-pointer">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </nav>
 
           {/* Mobile Menu Button */}
@@ -81,14 +124,13 @@ const Header = () => {
                 </Link>
               </nav>
               <div className="flex items-center justify-between pt-4 border-t border-border">
-                <Button variant="ghost" size="icon">
+                <div className="flex items-center space-x-2">
                   <User className="w-5 h-5" />
-                </Button>
-                <Button variant="ghost" size="icon" className="relative">
-                  <ShoppingBag className="w-5 h-5" />
-                  <span className="absolute -top-1 -right-1 bg-secondary text-secondary-foreground text-xs rounded-full w-5 h-5 flex items-center justify-center">
-                    3
-                  </span>
+                  <span className="text-sm">{user ? `${user.first_name} ${user.last_name}` : 'Account'}</span>
+                </div>
+                <Button variant="ghost" size="sm" onClick={handleLogout} className="text-red-600">
+                  <LogOut className="mr-2 h-4 w-4" />
+                  <span>Logout</span>
                 </Button>
               </div>
             </div>

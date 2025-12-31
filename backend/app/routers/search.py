@@ -8,6 +8,7 @@ from sqlalchemy import or_, and_, func
 from typing import List, Optional
 from app.database import get_db
 from app import models, schemas, crud
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/search", tags=["search"])
 
@@ -16,7 +17,8 @@ def search_work_orders(
     query: str = Query(..., description="Search term (client name, mobile, description, or notes)"),
     status: Optional[str] = Query(None, description="Filter by status"),
     limit: int = Query(20, description="Maximum number of results"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Search for work orders by client name, mobile number, description, or notes.
@@ -100,7 +102,8 @@ def search_work_orders(
 def search_clients(
     query: str = Query(..., description="Search term (name, mobile, email, or address)"),
     limit: int = Query(20, description="Maximum number of results"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Search for clients by name, mobile number, email, or address.
@@ -160,7 +163,8 @@ def search_clients(
 def quick_lookup(
     mobile: Optional[str] = Query(None, description="Mobile number"),
     name: Optional[str] = Query(None, description="Client name (partial match)"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Quick lookup for work orders by mobile number or client name.
@@ -241,7 +245,8 @@ def quick_lookup(
 def update_work_order_status(
     work_order_id: int,
     new_status: str = Query(..., description="New status value"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Update work order status after finding it through search.
@@ -292,7 +297,8 @@ def update_work_order_status(
 def get_recent_orders(
     days: int = Query(7, description="Number of days to look back"),
     limit: int = Query(50, description="Maximum number of results"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Get recent work orders for quick access.
@@ -337,7 +343,8 @@ def get_recent_orders(
 @router.get("/mobile/{mobile_number}/work-orders")
 def search_by_mobile_table_format(
     mobile_number: str,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Search work orders by mobile number and return in table-friendly format.
@@ -482,7 +489,8 @@ def search_by_mobile_table_format(
 def create_work_order_for_mobile(
     mobile_number: str,
     work_order: schemas.WorkOrderCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Create a new work order for an existing client found by mobile number.
@@ -545,7 +553,8 @@ def update_work_order_by_mobile(
     mobile_number: str,
     work_order_id: int,
     work_order_update: schemas.WorkOrderUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Update a specific work order found via mobile number search.
@@ -624,7 +633,8 @@ def update_work_order_by_mobile(
 def get_work_order_by_mobile(
     mobile_number: str,
     work_order_id: int,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Get detailed work order information for editing via mobile number search.

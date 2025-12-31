@@ -6,11 +6,15 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.database import get_db
 from app import models, schemas
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 @router.delete("/reset-database", response_model=schemas.MessageResponse)
-def reset_database(db: Session = Depends(get_db)):
+def reset_database(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Delete all data from the database (master reset).
     
@@ -42,7 +46,10 @@ def reset_database(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Database reset failed: {str(e)}")
 
 @router.delete("/delete-all-work-orders", response_model=schemas.MessageResponse)
-def delete_all_work_orders(db: Session = Depends(get_db)):
+def delete_all_work_orders(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Delete all work orders from the database.
     
@@ -62,7 +69,10 @@ def delete_all_work_orders(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Failed to delete work orders: {str(e)}")
 
 @router.delete("/delete-all-clients", response_model=schemas.MessageResponse)
-def delete_all_clients(db: Session = Depends(get_db)):
+def delete_all_clients(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Delete all clients from the database.
     
@@ -89,7 +99,10 @@ def delete_all_clients(db: Session = Depends(get_db)):
         raise HTTPException(status_code=500, detail=f"Failed to delete clients: {str(e)}")
 
 @router.get("/database-stats")
-def get_database_stats(db: Session = Depends(get_db)):
+def get_database_stats(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get current database statistics.
     

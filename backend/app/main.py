@@ -13,8 +13,9 @@ import shutil
 from pathlib import Path
 
 from app.database import create_tables, get_db
-from app.routers import work_orders, clients, dashboard, admin, status, search
+from app.routers import work_orders, clients, dashboard, admin, status, search, users
 from app import crud, schemas, models
+from app.auth import get_current_user
 
 # Create FastAPI application
 app = FastAPI(
@@ -69,13 +70,14 @@ app.add_middleware(
 )
 
 # Create uploads directory if it doesn't exist
-UPLOAD_DIR = Path("uploads")
-UPLOAD_DIR.mkdir(exist_ok=True)
+UPLOAD_DIR = Path("/opt/uploads")
+UPLOAD_DIR.mkdir(exist_ok=True, parents=True)
 
 # Mount static files for serving uploaded images
-app.mount("/uploads", StaticFiles(directory="uploads"), name="uploads")
+app.mount("/uploads", StaticFiles(directory="/opt/uploads"), name="uploads")
 
 # Include routers
+app.include_router(users.router)
 app.include_router(work_orders.router)
 app.include_router(clients.router)
 app.include_router(dashboard.router)
@@ -149,7 +151,10 @@ async def options_handler(full_path: str):
 
 # File upload endpoints
 @app.post("/upload-image/", tags=["files"])
-async def upload_image(file: UploadFile = File(...)):
+async def upload_image(
+    file: UploadFile = File(...),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Upload an image file for work orders.
     Accepts JPG, JPEG, PNG files up to 10MB.
@@ -212,7 +217,10 @@ async def get_image(filename: str):
     )
 
 @app.delete("/image/{filename}", tags=["files"])
-async def delete_image(filename: str):
+async def delete_image(
+    filename: str,
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Delete an uploaded image file.
     """

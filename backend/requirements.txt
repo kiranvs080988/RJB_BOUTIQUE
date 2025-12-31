@@ -9,6 +9,7 @@ sqlalchemy>=2.0.0
 
 # Data validation and settings management
 pydantic>=2.0.0
+pydantic-settings>=2.0.0
 
 # For parsing multipart/form-data requests (file uploads)
 python-multipart==0.0.5
@@ -21,3 +22,9 @@ python-dateutil==2.8.0
 
 # For making HTTP requests (can be useful for testing)
 requests==2.25.0
+
+# JWT token encoding/decoding for authentication
+PyJWT==2.10.1
+
+# For loading environment variables
+python-dotenv==1.0.0

@@ -2,14 +2,15 @@
 Status management endpoints for work order status workflow.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from typing import List, Dict
-from app import models
+from app import models, schemas
+from app.auth import get_current_user
 
 router = APIRouter(prefix="/status", tags=["status"])
 
 @router.get("/options")
-def get_status_options():
+def get_status_options(current_user: schemas.User = Depends(get_current_user)):
     """
     Get all available work order status options for frontend dropdown.
     
@@ -60,7 +61,7 @@ def get_status_options():
     return status_options
 
 @router.get("/workflow")
-def get_status_workflow():
+def get_status_workflow(current_user: schemas.User = Depends(get_current_user)):
     """
     Get the complete status workflow information.
     
@@ -115,7 +116,10 @@ def get_status_workflow():
     return workflow
 
 @router.get("/next-options/{current_status}")
-def get_next_status_options(current_status: str):
+def get_next_status_options(
+    current_status: str,
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get valid next status options based on current status.
     
@@ -170,7 +174,10 @@ def get_next_status_options(current_status: str):
     return workflow_transitions.get(current_status, [])
 
 @router.get("/validation/{status}")
-def validate_status(status: str):
+def validate_status(
+    status: str,
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Validate if a status value is valid.
     

@@ -8,6 +8,7 @@ from typing import List
 
 from app.database import get_db
 from app import crud, schemas
+from app.auth import get_current_user
 
 router = APIRouter(
     prefix="/clients",
@@ -18,7 +19,8 @@ router = APIRouter(
 @router.post("/", response_model=schemas.Client, summary="Create Client")
 async def create_client(
     client: schemas.ClientCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Create a new client.
@@ -47,7 +49,8 @@ async def create_client(
 async def read_clients(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of records to return"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Retrieve all clients with pagination.

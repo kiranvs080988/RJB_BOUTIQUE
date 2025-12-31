@@ -11,6 +11,13 @@ export interface Client {
   updated_at?: string;
 }
 
+export interface User {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+}
+
 export interface PaymentHistory {
   id: number;
   note: string;
@@ -66,56 +73,141 @@ export interface DashboardSummary {
   completed_orders: number;
 }
 
-// API service class
+// API Error class
+class APIError extends Error {
+  constructor(
+    message: string,
+    public status: number,
+    public data?: any
+  ) {
+    super(message);
+    this.name = 'APIError';
+  }
+}
+
+// API service class with JWT authentication
 class ApiService {
-  // Work Orders
-  async createWorkOrder(data: CreateWorkOrderRequest): Promise<WorkOrder> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/`, {
-      method: 'POST',
+  private baseURL: string;
+
+  constructor(baseURL: string) {
+    this.baseURL = baseURL;
+  }
+
+  /**
+   * Core request method that handles authentication and errors
+   */
+  private async request<T>(
+    endpoint: string,
+    options: RequestInit = {}
+  ): Promise<T> {
+    const url = `${this.baseURL}${endpoint}`;
+
+    // Get session_id from localStorage
+    const sessionId = localStorage.getItem('session_id');
+
+    const config: RequestInit = {
       headers: {
         'Content-Type': 'application/json',
+        ...(sessionId && { 'session_id': sessionId }),
+        ...options.headers,
       },
+      ...options,
+    };
+
+    try {
+      const response = await fetch(url, config);
+
+      // Check for session_id in response headers and store it
+      const responseSessionId = response.headers.get('session_id');
+      if (responseSessionId) {
+        localStorage.setItem('session_id', responseSessionId);
+      }
+
+      if (!response.ok) {
+        // Handle 401 Unauthorized - redirect to home page (except for whoami API)
+        if (response.status === 401 && !endpoint.includes('/whoami')) {
+          localStorage.removeItem('session_id');
+          window.location.href = '/';
+          throw new APIError('Unauthorized', 401);
+        }
+
+        const errorData = await response.json().catch(() => null);
+        throw new APIError(
+          errorData?.detail || `HTTP ${response.status}: ${response.statusText}`,
+          response.status,
+          errorData
+        );
+      }
+
+      // Handle 204 No Content responses
+      if (response.status === 204) {
+        return undefined as any;
+      }
+
+      const text = await response.text();
+      return text ? JSON.parse(text) : undefined;
+    } catch (error) {
+      if (error instanceof APIError) {
+        throw error;
+      }
+      throw new APIError('Network error occurred', 0, error);
+    }
+  }
+
+  // Authentication Methods
+  async signIn(email: string, password: string): Promise<User> {
+    return this.request<User>('/users/signin', {
+      method: 'POST',
+      body: JSON.stringify({ email, password }),
+    });
+  }
+
+  async whoAmI(): Promise<User> {
+    return this.request<User>('/users/whoami');
+  }
+
+  async logout(): Promise<void> {
+    try {
+      await this.request<void>('/users/logout', {
+        method: 'POST',
+      });
+    } finally {
+      // Always clear session_id from localStorage
+      localStorage.removeItem('session_id');
+    }
+  }
+
+  // Work Orders
+  async createWorkOrder(data: CreateWorkOrderRequest): Promise<WorkOrder> {
+    return this.request<WorkOrder>('/work-orders/', {
+      method: 'POST',
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error('Failed to create work order');
-    return response.json();
   }
 
   async getAllWorkOrders(): Promise<WorkOrder[]> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/`);
-    if (!response.ok) throw new Error('Failed to fetch work orders');
-    return response.json();
+    return this.request<WorkOrder[]>('/work-orders/');
   }
 
   async getWorkOrder(id: number): Promise<WorkOrder> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/${id}`);
-    if (!response.ok) throw new Error('Failed to fetch work order');
-    return response.json();
+    return this.request<WorkOrder>(`/work-orders/${id}`);
   }
 
   async updateWorkOrder(id: number, data: Partial<WorkOrder>): Promise<WorkOrder> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/${id}`, {
+    return this.request<WorkOrder>(`/work-orders/${id}`, {
       method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify(data),
     });
-    if (!response.ok) throw new Error('Failed to update work order');
-    return response.json();
   }
 
   async deleteWorkOrder(id: number): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/${id}`, {
+    return this.request<void>(`/work-orders/${id}`, {
       method: 'DELETE',
     });
-    if (!response.ok) throw new Error('Failed to delete work order');
   }
 
   async getPriorityOrders(sortOrder: 'asc' | 'desc' = 'asc'): Promise<WorkOrder[]> {
-    const response = await fetch(`${API_BASE_URL}/work-orders/priority/list?sort_order=${sortOrder}`);
-    if (!response.ok) throw new Error('Failed to fetch priority orders');
-    const result = await response.json();
+    const result = await this.request<any>(`/work-orders/priority/list?sort_order=${sortOrder}`);
     return result.work_orders || result;
   }
 
@@ -131,48 +223,33 @@ class ApiService {
         searchParams.append(key, value.toString());
       }
     });
-    
-    const response = await fetch(`${API_BASE_URL}/work-orders/filter/advanced?${searchParams}`);
-    if (!response.ok) throw new Error('Failed to filter orders');
-    return response.json();
+
+    return this.request<WorkOrder[]>(`/work-orders/filter/advanced?${searchParams}`);
   }
 
   // Clients
   async createClient(client: Omit<Client, 'id'>): Promise<Client> {
-    const response = await fetch(`${API_BASE_URL}/clients/`, {
+    return this.request<Client>('/clients/', {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
       body: JSON.stringify(client),
     });
-    if (!response.ok) throw new Error('Failed to create client');
-    return response.json();
   }
 
   async getAllClients(): Promise<Client[]> {
-    const response = await fetch(`${API_BASE_URL}/clients/`);
-    if (!response.ok) throw new Error('Failed to fetch clients');
-    return response.json();
+    return this.request<Client[]>('/clients/');
   }
 
   async getClientSummary(clientId: number): Promise<{ client: Client; work_orders: WorkOrder[] }> {
-    const response = await fetch(`${API_BASE_URL}/clients/summary/${clientId}`);
-    if (!response.ok) throw new Error('Failed to fetch client summary');
-    return response.json();
+    return this.request<{ client: Client; work_orders: WorkOrder[] }>(`/clients/summary/${clientId}`);
   }
 
   async getClientSummaryByMobile(mobile: string): Promise<{ client: Client; work_orders: WorkOrder[] }> {
-    const response = await fetch(`${API_BASE_URL}/clients/summary/mobile/${mobile}`);
-    if (!response.ok) throw new Error('Failed to fetch client summary');
-    return response.json();
+    return this.request<{ client: Client; work_orders: WorkOrder[] }>(`/clients/summary/mobile/${mobile}`);
   }
 
   // Dashboard
   async getDashboardSummary(): Promise<DashboardSummary> {
-    const response = await fetch(`${API_BASE_URL}/dashboard/summary`);
-    if (!response.ok) throw new Error('Failed to fetch dashboard summary');
-    return response.json();
+    return this.request<DashboardSummary>('/dashboard/summary');
   }
 
   // File Upload
@@ -180,30 +257,29 @@ class ApiService {
     const formData = new FormData();
     formData.append('file', file);
 
-    const response = await fetch(`${API_BASE_URL}/upload-image/`, {
+    // Get session_id from localStorage
+    const sessionId = localStorage.getItem('session_id');
+
+    const response = await fetch(`${this.baseURL}/upload-image/`, {
       method: 'POST',
+      headers: {
+        ...(sessionId && { 'session_id': sessionId }),
+      },
       body: formData,
     });
-    
+
     if (!response.ok) {
       const error = await response.json();
       throw new Error(error.detail || 'Failed to upload image');
     }
-    
+
     return response.json();
   }
 
   async deleteImage(filename: string): Promise<{ success: boolean; message: string }> {
-    const response = await fetch(`${API_BASE_URL}/image/${filename}`, {
+    return this.request<{ success: boolean; message: string }>(`/image/${filename}`, {
       method: 'DELETE',
     });
-    
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || 'Failed to delete image');
-    }
-    
-    return response.json();
   }
 
   getImageUrl(imagePath: string): string {
@@ -211,10 +287,15 @@ class ApiService {
     // If imagePath already includes the base URL, return as is
     if (imagePath.startsWith('http')) return imagePath;
     // If imagePath starts with /uploads/, construct full URL
-    if (imagePath.startsWith('/uploads/')) return `${API_BASE_URL}${imagePath}`;
+    if (imagePath.startsWith('/uploads/')) return `${this.baseURL}${imagePath}`;
     // Otherwise, assume it's just a filename
-    return `${API_BASE_URL}/uploads/${imagePath}`;
+    return `${this.baseURL}/uploads/${imagePath}`;
   }
 }
 
-export const apiService = new ApiService();
+// Export singleton instance
+const api = new ApiService(API_BASE_URL);
+export default api;
+
+// Also export as apiService for backward compatibility
+export const apiService = api;

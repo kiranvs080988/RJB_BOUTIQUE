@@ -8,7 +8,7 @@ from sqlalchemy.orm import sessionmaker
 import os
 
 # Database URL - SQLite database file
-SQLALCHEMY_DATABASE_URL = "sqlite:///./boutique_orders_v2.db"
+SQLALCHEMY_DATABASE_URL = "sqlite:////opt/db/boutique_orders.db"
 
 # Create SQLAlchemy engine
 engine = create_engine(

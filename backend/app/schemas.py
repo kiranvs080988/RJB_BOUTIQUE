@@ -246,3 +246,19 @@ class PriorityOrderResponse(BaseModel):
     work_orders: List[WorkOrder]
     sort_order: str
     total_count: int
+
+# User authentication schemas
+class UserSignIn(BaseModel):
+    """Schema for user sign-in request"""
+    email: str = Field(..., description="User's email address")
+    password: str = Field(..., description="User's password")
+
+class User(BaseModel):
+    """Schema for user response"""
+    id: int
+    first_name: str
+    last_name: str
+    email: str
+
+    class Config:
+        from_attributes = True

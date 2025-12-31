@@ -8,6 +8,7 @@ from typing import Optional
 
 from app.database import get_db
 from app import crud, schemas
+from app.auth import get_current_user
 
 router = APIRouter(
     prefix="/dashboard",
@@ -19,7 +20,8 @@ router = APIRouter(
 async def get_dashboard_summary(
     start_date: Optional[str] = Query(None, description="Start date for delivery window (YYYY-MM-DD)"),
     end_date: Optional[str] = Query(None, description="End date for delivery window (YYYY-MM-DD)"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Get comprehensive dashboard statistics and summary.
@@ -43,7 +45,10 @@ async def get_dashboard_summary(
     return schemas.DashboardSummary(**stats)
 
 @router.get("/metrics/revenue", summary="Revenue Metrics")
-async def get_revenue_metrics(db: Session = Depends(get_db)):
+async def get_revenue_metrics(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get detailed revenue and payment metrics.
     

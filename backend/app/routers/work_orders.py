@@ -9,6 +9,7 @@ from datetime import datetime
 
 from app.database import get_db
 from app import crud, schemas, models
+from app.auth import get_current_user
 
 router = APIRouter(
     prefix="/work-orders",
@@ -19,7 +20,8 @@ router = APIRouter(
 @router.post("/", response_model=schemas.WorkOrder, summary="Create Work Order")
 async def create_work_order(
     work_order: schemas.WorkOrderCreate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Create a new work order with client and billing information.
@@ -44,7 +46,8 @@ async def create_work_order(
 async def read_work_orders(
     skip: int = Query(0, ge=0, description="Number of records to skip"),
     limit: int = Query(100, ge=1, le=1000, description="Maximum number of records to return"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Retrieve all work orders with pagination.
@@ -59,7 +62,11 @@ async def read_work_orders(
     return work_orders
 
 @router.get("/{order_id}", response_model=schemas.WorkOrder, summary="Get Work Order by ID")
-async def read_work_order(order_id: int, db: Session = Depends(get_db)):
+async def read_work_order(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Retrieve a specific work order by its ID.
     
@@ -78,7 +85,8 @@ async def read_work_order(order_id: int, db: Session = Depends(get_db)):
 async def update_work_order(
     order_id: int,
     work_order_update: schemas.WorkOrderUpdate,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Update an existing work order.
@@ -97,7 +105,11 @@ async def update_work_order(
     return db_work_order
 
 @router.delete("/{order_id}", response_model=schemas.MessageResponse, summary="Delete Work Order")
-async def delete_work_order(order_id: int, db: Session = Depends(get_db)):
+async def delete_work_order(
+    order_id: int,
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Delete a work order.
     
@@ -115,7 +127,8 @@ async def delete_work_order(order_id: int, db: Session = Depends(get_db)):
 @router.get("/priority/list", response_model=schemas.PriorityOrderResponse, summary="Get Priority List")
 async def get_priority_work_orders(
     sort_order: str = Query("asc", regex="^(asc|desc)$", description="Sort order: 'asc' or 'desc'"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Get work orders sorted by expected delivery date for priority management.
@@ -145,7 +158,8 @@ async def filter_work_orders(
     overdue_only: bool = Query(False, description="Show only overdue orders"),
     status: Optional[models.OrderStatus] = Query(None, description="Filter by order status"),
     client_id: Optional[int] = Query(None, description="Filter by client ID"),
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
 ):
     """
     Filter work orders based on various criteria.
@@ -172,7 +186,10 @@ async def filter_work_orders(
     return crud.get_filtered_work_orders(db, filters=filters)
 
 @router.get("/status/overdue", response_model=List[schemas.WorkOrder], summary="Get Overdue Orders")
-async def get_overdue_orders(db: Session = Depends(get_db)):
+async def get_overdue_orders(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get all overdue work orders.
     
@@ -185,7 +202,10 @@ async def get_overdue_orders(db: Session = Depends(get_db)):
     return crud.get_overdue_work_orders(db)
 
 @router.get("/status/due-today", response_model=List[schemas.WorkOrder], summary="Get Orders Due Today")
-async def get_orders_due_today(db: Session = Depends(get_db)):
+async def get_orders_due_today(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get work orders due within 24 hours.
     
@@ -198,7 +218,10 @@ async def get_orders_due_today(db: Session = Depends(get_db)):
     return crud.get_orders_due_in_one_day(db)
 
 @router.get("/status/active", response_model=List[schemas.WorkOrder], summary="Get Active Orders")
-async def get_active_orders(db: Session = Depends(get_db)):
+async def get_active_orders(
+    db: Session = Depends(get_db),
+    current_user: schemas.User = Depends(get_current_user)
+):
     """
     Get all active (non-delivered) work orders.
     
