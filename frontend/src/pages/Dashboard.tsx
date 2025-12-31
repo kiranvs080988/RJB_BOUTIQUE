@@ -83,21 +83,13 @@ const Dashboard = () => {
     <DashboardLayout>
       <div className="max-w-7xl mx-auto space-y-8">
         {/* Page Header */}
-        <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4">
-          <div>
-            <h1 className="text-4xl font-semibold text-gray-900 mb-2">
-              Dashboard
-            </h1>
-            <p className="text-gray-600">
-              Overview of your boutique operations
-            </p>
-          </div>
-          <Link to="/create-order">
-            <Button className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm">
-              <Plus className="w-5 h-5 mr-2" />
-              New Order
-            </Button>
-          </Link>
+        <div>
+          <h1 className="text-4xl font-semibold text-gray-900 mb-2">
+            Home
+          </h1>
+          <p className="text-gray-600">
+            Overview of your boutique operations
+          </p>
         </div>
 
         {/* Stats Grid */}

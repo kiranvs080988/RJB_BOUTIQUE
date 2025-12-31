@@ -130,13 +130,6 @@ const Login = ({ onLoginSuccess }: LoginProps) => {
               )}
             </Button>
           </form>
-
-          {/* Footer */}
-          <div className="pt-4 border-t border-gray-200">
-            <p className="text-center text-sm text-gray-500">
-              Secured with enterprise-grade encryption
-            </p>
-          </div>
         </div>
       </div>
     </div>

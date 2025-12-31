@@ -67,7 +67,7 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   className={isActive('/dashboard') ? 'bg-purple-600 hover:bg-purple-700' : ''}
                 >
                   <LayoutDashboard className="w-4 h-4 mr-2" />
-                  Dashboard
+                  Home
                 </Button>
               </Link>
               <Link to="/orders">
