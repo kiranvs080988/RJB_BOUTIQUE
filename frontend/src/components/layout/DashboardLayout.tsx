@@ -79,15 +79,6 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
                   Orders
                 </Button>
               </Link>
-              <Link to="/create-order">
-                <Button
-                  variant={isActive('/create-order') ? 'default' : 'ghost'}
-                  className={isActive('/create-order') ? 'bg-purple-600 hover:bg-purple-700' : ''}
-                >
-                  <Plus className="w-4 h-4 mr-2" />
-                  New Order
-                </Button>
-              </Link>
             </nav>
 
             {/* User Menu */}

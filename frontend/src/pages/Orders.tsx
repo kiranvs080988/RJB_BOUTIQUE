@@ -323,17 +323,11 @@ const Orders = () => {
           {filteredOrders.length === 0 && (
             <Card className="border-0 shadow-soft">
               <CardContent className="p-12 text-center">
-                <div className="text-muted-foreground mb-4">
+                <div className="text-gray-500">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                  <h3 className="text-lg font-semibold mb-2">No orders found</h3>
+                  <h3 className="text-lg font-semibold mb-2 text-gray-900">No orders found</h3>
                   <p>No orders match your current filters.</p>
                 </div>
-                <Link to="/create-order">
-                  <Button variant="luxury">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Create First Order
-                  </Button>
-                </Link>
               </CardContent>
             </Card>
           )}
