@@ -1,14 +1,14 @@
-# Dependencies
-/node_modules
-/venv_boutique
-/dist
+# Frontend
+/frontend/node_modules
+/frontend/dist
+/frontend/.vite
+/frontend/coverage
 
-# Build artifacts
-/build
-/dist
-/.parcel-cache
-/.vite
-/coverage
+# Backend
+/backend/venv
+/backend/__pycache__
+/backend/app/__pycache__
+/backend/app/routers/__pycache__
 
 # Environment variables
 .env
@@ -18,15 +18,17 @@
 .env.production.local
 
 # Database
-boutique_orders_v2.db
-*.db
-*.db-journal
+/backend/*.db
+/backend/*.db-journal
+/backend/uploads/*
+!/backend/uploads/.gitkeep
 
 # Python
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
+.Python
 
 # Test scripts and results
 /test_*.py
