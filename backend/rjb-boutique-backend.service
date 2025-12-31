@@ -1,0 +1,19 @@
+[Unit]
+Description=RJB Boutique Backend API (FastAPI + Uvicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=azureuser
+Group=azureuser
+WorkingDirectory=/opt/rjb-boutique-backend
+EnvironmentFile=/opt/conf/.env
+Environment="PATH=/opt/rjb-boutique-backend/venv/bin:/usr/local/bin:/usr/bin:/bin"
+ExecStart=/opt/rjb-boutique-backend/venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8001
+Restart=on-failure
+RestartSec=5s
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
