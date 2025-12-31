@@ -71,7 +71,11 @@ const Orders = () => {
     if (statusFilter !== "all") {
       if (statusFilter === "overdue") {
         filtered = filtered.filter((order) => order.is_overdue);
+      } else if (statusFilter === "Delivered - Fully Paid" || statusFilter === "Delivered – Payment Pending") {
+        // Filter by computed display_status for delivered orders
+        filtered = filtered.filter((order) => order.display_status === statusFilter);
       } else {
+        // Filter by actual status for non-delivered orders
         filtered = filtered.filter((order) => order.status === statusFilter);
       }
     }
@@ -179,9 +183,9 @@ const Orders = () => {
                   <SelectItem value="Order Placed">Order Placed</SelectItem>
                   <SelectItem value="Started">Started</SelectItem>
                   <SelectItem value="Finished">Finished</SelectItem>
-                  <SelectItem value="Delivered - Fully Paid">Delivered - Paid</SelectItem>
-                  <SelectItem value="Delivered – Payment Pending">Delivered - Pending</SelectItem>
-                  <SelectItem value="overdue">Overdue Only</SelectItem>
+                  <SelectItem value="Delivered - Fully Paid">Delivered - Fully Paid</SelectItem>
+                  <SelectItem value="Delivered – Payment Pending">Delivered - Payment Pending</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={sortBy} onValueChange={setSortBy}>
@@ -209,8 +213,8 @@ const Orders = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
                       <h3 className="text-xl font-semibold">Order #{order.id}</h3>
-                      <Badge className={getStatusColor(order.status)}>
-                        {order.status}
+                      <Badge className={getStatusColor(order.display_status)}>
+                        {order.display_status}
                       </Badge>
                       {order.is_overdue && (
                         <Badge variant="destructive" className="animate-pulse">

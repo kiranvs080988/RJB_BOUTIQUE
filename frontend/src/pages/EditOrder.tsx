@@ -38,25 +38,14 @@ const EditOrder = () => {
 
   const statusOptions = [
     "Order Placed",
-    "Started", 
+    "Started",
     "Finished",
-    "Delivered - Fully Paid",
-    "Delivered – Payment Pending"
+    "Delivered"
   ];
 
   useEffect(() => {
     fetchOrderAndClients();
   }, [id]);
-
-  // Effect to handle automatic updates when status changes to "Delivered - Fully Paid"
-  useEffect(() => {
-    if (formData.status === "Delivered - Fully Paid") {
-      setFormData(prev => ({
-        ...prev,
-        due_cleared: true
-      }));
-    }
-  }, [formData.status]);
 
   const fetchOrderAndClients = async () => {
     try {
@@ -527,16 +516,6 @@ const EditOrder = () => {
                           className="pl-10"
                         />
                       </div>
-                    </div>
-
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        type="button"
-                        onClick={() => handleInputChange("due_cleared", !formData.due_cleared)}
-                        variant={"outline"}
-                      >
-                        {formData.due_cleared ? "Payment Cleared" : "Mark as Fully Paid"}
-                      </Button>
                     </div>
                   </div>
                 </CardContent>

@@ -246,8 +246,8 @@ const Dashboard = () => {
                           <span>₹{order.total}</span>
                         </div>
                       </div>
-                      <Badge className={`${getStatusColor(order.status)} border text-xs`}>
-                        {order.status}
+                      <Badge className={`${getStatusColor(order.display_status)} border text-xs`}>
+                        {order.display_status}
                       </Badge>
                     </div>
                   </div>
@@ -307,8 +307,8 @@ const Dashboard = () => {
                           <span>{new Date(order.expected_delivery_date).toLocaleDateString()}</span>
                         </div>
                       </div>
-                      <Badge className={`${getStatusColor(order.status)} border text-xs`}>
-                        {order.status}
+                      <Badge className={`${getStatusColor(order.display_status)} border text-xs`}>
+                        {order.display_status}
                       </Badge>
                     </div>
                   </div>

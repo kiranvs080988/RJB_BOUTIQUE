@@ -13,8 +13,7 @@ class OrderStatus(enum.Enum):
     ORDER_PLACED = "Order Placed"
     STARTED = "Started"
     FINISHED = "Finished"
-    DELIVERED_FULLY_PAID = "Delivered - Fully Paid"
-    DELIVERED_PAYMENT_PENDING = "Delivered – Payment Pending"
+    DELIVERED = "Delivered"
 
 class Client(Base):
     """
@@ -82,29 +81,33 @@ class WorkOrder(Base):
     def is_overdue(self):
         """Check if the order is overdue based on expected delivery date"""
         from datetime import datetime
-        return self.expected_delivery_date < datetime.now() and self.status not in [
-            OrderStatus.DELIVERED_FULLY_PAID, 
-            OrderStatus.DELIVERED_PAYMENT_PENDING
-        ]
+        return self.expected_delivery_date < datetime.now() and self.status != OrderStatus.DELIVERED
 
     @property
     def due_in_one_day(self):
         """Check if the order is due within 24 hours"""
         from datetime import datetime, timedelta
         tomorrow = datetime.now() + timedelta(days=1)
-        return (self.expected_delivery_date <= tomorrow and 
-                self.expected_delivery_date >= datetime.now() and 
-                self.status not in [OrderStatus.DELIVERED_FULLY_PAID, OrderStatus.DELIVERED_PAYMENT_PENDING])
+        return (self.expected_delivery_date <= tomorrow and
+                self.expected_delivery_date >= datetime.now() and
+                self.status != OrderStatus.DELIVERED)
 
     @property
     def is_active(self):
         """Check if the order is active (not delivered)"""
-        return self.status not in [OrderStatus.DELIVERED_FULLY_PAID, OrderStatus.DELIVERED_PAYMENT_PENDING]
+        return self.status != OrderStatus.DELIVERED
 
     @property
     def remaining_amount(self):
         """Calculate remaining amount to be paid"""
         return max(0, self.total - self.paid)
+
+    @property
+    def display_status(self):
+        """Return display status with computed payment status for delivered orders"""
+        if self.status == OrderStatus.DELIVERED:
+            return "Delivered - Fully Paid" if self.paid >= self.total else "Delivered – Payment Pending"
+        return self.status.value
 
 
 class PaymentHistory(Base):

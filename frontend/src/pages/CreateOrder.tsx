@@ -24,8 +24,8 @@ const CreateOrder = () => {
     client_address: "",
     expected_delivery_date: "",
     description: "",
-    paid: 0,
-    total: 0
+    paid: "",
+    total: ""
   });
 
   const { toast } = useToast();
@@ -74,18 +74,20 @@ const CreateOrder = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleImageUpload = async () => {
-    if (!selectedImage) return;
+  const handleImageUpload = async (): Promise<string> => {
+    if (!selectedImage) return "";
 
     try {
       setUploadingImage(true);
       const result = await apiService.uploadImage(selectedImage);
       setUploadedImagePath(result.image_path);
-      
+
       toast({
         title: "Success",
         description: "Image uploaded successfully",
       });
+
+      return result.image_path;
     } catch (error) {
       console.error('Error uploading image:', error);
       toast({
@@ -93,6 +95,7 @@ const CreateOrder = () => {
         description: "Failed to upload image. Please try again.",
         variant: "destructive",
       });
+      return "";
     } finally {
       setUploadingImage(false);
     }
@@ -127,12 +130,13 @@ const CreateOrder = () => {
     }
 
     // Upload image if selected but not uploaded yet
+    let imagePath = uploadedImagePath;
     if (selectedImage && !uploadedImagePath) {
-      await handleImageUpload();
-      if (!uploadedImagePath) {
+      imagePath = await handleImageUpload();
+      if (!imagePath) {
         toast({
           title: "Error",
-          description: "Please upload the selected image before creating the order",
+          description: "Failed to upload image. Please try again.",
           variant: "destructive",
         });
         return;
@@ -141,10 +145,10 @@ const CreateOrder = () => {
 
     try {
       setLoading(true);
-      
+
       // Format the date for the API (ISO format)
       const deliveryDate = new Date(formData.expected_delivery_date);
-      
+
       const orderData: CreateWorkOrderRequest = {
         client_name: formData.client_name,
         client_mobile: formData.client_mobile,
@@ -152,7 +156,7 @@ const CreateOrder = () => {
         client_address: formData.client_address || undefined,
         expected_delivery_date: deliveryDate.toISOString(),
         description: formData.description || undefined,
-        image_path: uploadedImagePath || undefined,
+        image_path: imagePath || undefined,
         paid: Number(formData.paid) || undefined,
         total: Number(formData.total) || undefined
       };
@@ -367,7 +371,7 @@ const CreateOrder = () => {
                     min="0"
                     step="1"
                     value={formData.paid}
-                    onChange={(e) => handleInputChange('paid', parseFloat(e.target.value) || 0)}
+                    onChange={(e) => handleInputChange('paid', e.target.value)}
                     placeholder="0"
                   />
                 </div>
@@ -379,7 +383,7 @@ const CreateOrder = () => {
                     min="0"
                     step="1"
                     value={formData.total}
-                    onChange={(e) => handleInputChange('total', parseFloat(e.target.value) || 0)}
+                    onChange={(e) => handleInputChange('total', e.target.value)}
                     placeholder="0"
                   />
                 </div>
