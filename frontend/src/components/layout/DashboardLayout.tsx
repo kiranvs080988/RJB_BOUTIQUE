@@ -46,21 +46,10 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
     <div className="min-h-screen bg-gray-50">
       {/* Top Navigation Bar */}
       <header className="bg-white border-b border-gray-200 sticky top-0 z-50">
-        <div className="px-6 py-4">
-          <div className="flex items-center justify-between">
-            {/* Logo */}
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-600 to-pink-600 flex items-center justify-center">
-                <span className="text-white font-bold text-lg">RJB</span>
-              </div>
-              <div>
-                <h1 className="text-xl font-semibold text-gray-900">RJB Boutique</h1>
-                <p className="text-xs text-gray-500">Work Order Management</p>
-              </div>
-            </div>
-
-            {/* Navigation */}
-            <nav className="hidden md:flex items-center gap-2">
+        <div className="px-6 py-8">
+          <div className="flex items-center justify-between relative">
+            {/* Navigation Left */}
+            <nav className="flex items-center gap-2">
               <Link to="/dashboard">
                 <Button
                   variant={isActive('/dashboard') ? 'default' : 'ghost'}
@@ -81,16 +70,22 @@ const DashboardLayout = ({ children }: DashboardLayoutProps) => {
               </Link>
             </nav>
 
-            {/* User Menu */}
+            {/* Logo Center */}
+            <div className="absolute left-1/2 transform -translate-x-1/2">
+              <img
+                src="/logo.png"
+                alt="RJB Boutique"
+                className="h-20 w-auto object-contain"
+              />
+            </div>
+
+            {/* User Menu Right */}
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" className="flex items-center gap-2">
+                <Button variant="ghost" size="icon">
                   <div className="w-8 h-8 rounded-full bg-purple-100 flex items-center justify-center">
                     <User className="w-4 h-4 text-purple-600" />
                   </div>
-                  <span className="hidden md:block text-sm font-medium">
-                    {user ? `${user.first_name} ${user.last_name}` : 'Account'}
-                  </span>
                 </Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">

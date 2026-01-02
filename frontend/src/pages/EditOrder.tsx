@@ -196,7 +196,7 @@ const EditOrder = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation
     if (!formData.client_id || !formData.expected_delivery_date || !formData.description) {
       toast({
@@ -209,7 +209,7 @@ const EditOrder = () => {
 
     try {
       setSaving(true);
-      
+
       const updateData = {
         expected_delivery_date: formData.expected_delivery_date,
         description: formData.description,
@@ -518,6 +518,21 @@ const EditOrder = () => {
                       </div>
                     </div>
                   </div>
+
+                  {/* Mark as Fully Paid Button - Only show when there's an outstanding balance */}
+                  {parseFloat(formData.total || "0") > parseFloat(formData.paid || "0") && (
+                    <div className="flex items-center pt-2">
+                      <Button
+                        type="button"
+                        onClick={() => handleInputChange("paid", formData.total)}
+                        variant="outline"
+                        className="flex items-center gap-2"
+                      >
+                        <IndianRupee className="w-4 h-4" />
+                        Mark as Fully Paid
+                      </Button>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
 
