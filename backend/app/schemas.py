@@ -189,7 +189,8 @@ class WorkOrder(WorkOrderBase):
     due_in_one_day: bool
     is_active: bool
     remaining_amount: float
-    
+    display_status: str
+
     # Related client information
     client: Client
     payment_history: List[PaymentHistory] = []

@@ -17,8 +17,7 @@ import {
   Image,
   ExternalLink
 } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { apiService, WorkOrder } from "@/services/api";
 import { useToast } from "@/hooks/use-toast";
 import { Link } from "react-router-dom";
@@ -72,7 +71,11 @@ const Orders = () => {
     if (statusFilter !== "all") {
       if (statusFilter === "overdue") {
         filtered = filtered.filter((order) => order.is_overdue);
+      } else if (statusFilter === "Delivered - Fully Paid" || statusFilter === "Delivered – Payment Pending") {
+        // Filter by computed display_status for delivered orders
+        filtered = filtered.filter((order) => order.display_status === statusFilter);
       } else {
+        // Filter by actual status for non-delivered orders
         filtered = filtered.filter((order) => order.status === statusFilter);
       }
     }
@@ -128,39 +131,28 @@ const Orders = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-4 text-muted-foreground">Loading orders...</p>
-            </div>
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center space-y-4">
+            <div className="w-12 h-12 border-4 border-gray-200 border-t-purple-600 rounded-full animate-spin mx-auto"></div>
+            <p className="text-gray-600">Loading orders...</p>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-8">
+    <DashboardLayout>
+      <div className="max-w-7xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex justify-between items-center">
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold mb-4">
-              Work
-              <span className="text-gradient"> Orders</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Manage all your boutique work orders and track their progress
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Work Orders</h1>
+            <p className="text-gray-600 mt-1">Manage all your boutique work orders and track their progress</p>
           </div>
           <Link to="/create-order">
-            <Button variant="luxury" size="lg">
+            <Button className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm">
               <Plus className="w-5 h-5 mr-2" />
               Create Order
             </Button>
@@ -168,7 +160,7 @@ const Orders = () => {
         </div>
 
         {/* Filters */}
-        <Card className="mb-8 border-0 shadow-soft">
+        <Card className="border-0 shadow-md">
           <CardContent className="p-6">
             <div className="flex flex-col lg:flex-row gap-4">
               <div className="flex-1">
@@ -191,9 +183,9 @@ const Orders = () => {
                   <SelectItem value="Order Placed">Order Placed</SelectItem>
                   <SelectItem value="Started">Started</SelectItem>
                   <SelectItem value="Finished">Finished</SelectItem>
-                  <SelectItem value="Delivered - Fully Paid">Delivered - Paid</SelectItem>
-                  <SelectItem value="Delivered – Payment Pending">Delivered - Pending</SelectItem>
-                  <SelectItem value="overdue">Overdue Only</SelectItem>
+                  <SelectItem value="Delivered - Fully Paid">Delivered - Fully Paid</SelectItem>
+                  <SelectItem value="Delivered – Payment Pending">Delivered - Payment Pending</SelectItem>
+                  <SelectItem value="overdue">Overdue</SelectItem>
                 </SelectContent>
               </Select>
               <Select value={sortBy} onValueChange={setSortBy}>
@@ -221,8 +213,8 @@ const Orders = () => {
                   <div className="flex-1">
                     <div className="flex items-center gap-3 mb-3">
                       <h3 className="text-xl font-semibold">Order #{order.id}</h3>
-                      <Badge className={getStatusColor(order.status)}>
-                        {order.status}
+                      <Badge className={getStatusColor(order.display_status)}>
+                        {order.display_status}
                       </Badge>
                       {order.is_overdue && (
                         <Badge variant="destructive" className="animate-pulse">
@@ -335,25 +327,17 @@ const Orders = () => {
           {filteredOrders.length === 0 && (
             <Card className="border-0 shadow-soft">
               <CardContent className="p-12 text-center">
-                <div className="text-muted-foreground mb-4">
+                <div className="text-gray-500">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-50" />
-                  <h3 className="text-lg font-semibold mb-2">No orders found</h3>
+                  <h3 className="text-lg font-semibold mb-2 text-gray-900">No orders found</h3>
                   <p>No orders match your current filters.</p>
                 </div>
-                <Link to="/create-order">
-                  <Button variant="luxury">
-                    <Plus className="w-4 h-4 mr-2" />
-                    Create First Order
-                  </Button>
-                </Link>
               </CardContent>
             </Card>
           )}
         </div>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 

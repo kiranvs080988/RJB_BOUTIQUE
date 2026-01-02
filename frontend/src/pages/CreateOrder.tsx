@@ -6,8 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { User, Calendar, IndianRupee, ArrowLeft, Upload, X, Image } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { apiService, CreateWorkOrderRequest } from "@/services/api";
 import { useToast } from "@/hooks/use-toast";
 import { Link, useNavigate } from "react-router-dom";
@@ -25,8 +24,8 @@ const CreateOrder = () => {
     client_address: "",
     expected_delivery_date: "",
     description: "",
-    paid: 0,
-    total: 0
+    paid: "",
+    total: ""
   });
 
   const { toast } = useToast();
@@ -75,18 +74,20 @@ const CreateOrder = () => {
     reader.readAsDataURL(file);
   };
 
-  const handleImageUpload = async () => {
-    if (!selectedImage) return;
+  const handleImageUpload = async (): Promise<string> => {
+    if (!selectedImage) return "";
 
     try {
       setUploadingImage(true);
       const result = await apiService.uploadImage(selectedImage);
       setUploadedImagePath(result.image_path);
-      
+
       toast({
         title: "Success",
         description: "Image uploaded successfully",
       });
+
+      return result.image_path;
     } catch (error) {
       console.error('Error uploading image:', error);
       toast({
@@ -94,6 +95,7 @@ const CreateOrder = () => {
         description: "Failed to upload image. Please try again.",
         variant: "destructive",
       });
+      return "";
     } finally {
       setUploadingImage(false);
     }
@@ -128,12 +130,13 @@ const CreateOrder = () => {
     }
 
     // Upload image if selected but not uploaded yet
+    let imagePath = uploadedImagePath;
     if (selectedImage && !uploadedImagePath) {
-      await handleImageUpload();
-      if (!uploadedImagePath) {
+      imagePath = await handleImageUpload();
+      if (!imagePath) {
         toast({
           title: "Error",
-          description: "Please upload the selected image before creating the order",
+          description: "Failed to upload image. Please try again.",
           variant: "destructive",
         });
         return;
@@ -142,10 +145,10 @@ const CreateOrder = () => {
 
     try {
       setLoading(true);
-      
+
       // Format the date for the API (ISO format)
       const deliveryDate = new Date(formData.expected_delivery_date);
-      
+
       const orderData: CreateWorkOrderRequest = {
         client_name: formData.client_name,
         client_mobile: formData.client_mobile,
@@ -153,7 +156,7 @@ const CreateOrder = () => {
         client_address: formData.client_address || undefined,
         expected_delivery_date: deliveryDate.toISOString(),
         description: formData.description || undefined,
-        image_path: uploadedImagePath || undefined,
+        image_path: imagePath || undefined,
         paid: Number(formData.paid) || undefined,
         total: Number(formData.total) || undefined
       };
@@ -179,31 +182,24 @@ const CreateOrder = () => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-8">
+    <DashboardLayout>
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4">
           <Link to="/orders">
-            <Button variant="outline" size="icon">
+            <Button variant="outline" size="icon" className="rounded-lg">
               <ArrowLeft className="w-4 h-4" />
             </Button>
           </Link>
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold mb-4">
-              Create New
-              <span className="text-gradient"> Order</span>
-            </h1>
-            <p className="text-lg text-muted-foreground">
-              Create a new work order for your boutique
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Create New Order</h1>
+            <p className="text-gray-600 mt-1">Create a new work order for your boutique</p>
           </div>
         </div>
 
-        <form onSubmit={handleSubmit} className="max-w-4xl mx-auto space-y-8">
+        <form onSubmit={handleSubmit} className="space-y-6">
           {/* Client Information */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <User className="h-5 w-5" />
@@ -260,7 +256,7 @@ const CreateOrder = () => {
           </Card>
 
           {/* Order Details */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Calendar className="h-5 w-5" />
@@ -358,7 +354,7 @@ const CreateOrder = () => {
           </Card>
 
           {/* Billing Information */}
-          <Card className="border-0 shadow-soft">
+          <Card className="border-0 shadow-md">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <IndianRupee className="h-5 w-5" />
@@ -375,7 +371,7 @@ const CreateOrder = () => {
                     min="0"
                     step="1"
                     value={formData.paid}
-                    onChange={(e) => handleInputChange('paid', parseFloat(e.target.value) || 0)}
+                    onChange={(e) => handleInputChange('paid', e.target.value)}
                     placeholder="0"
                   />
                 </div>
@@ -387,7 +383,7 @@ const CreateOrder = () => {
                     min="0"
                     step="1"
                     value={formData.total}
-                    onChange={(e) => handleInputChange('total', parseFloat(e.target.value) || 0)}
+                    onChange={(e) => handleInputChange('total', e.target.value)}
                     placeholder="0"
                   />
                 </div>
@@ -402,20 +398,17 @@ const CreateOrder = () => {
                 Cancel
               </Button>
             </Link>
-            <Button 
-              type="submit" 
-              variant="luxury" 
+            <Button
+              type="submit"
               disabled={loading || uploadingImage}
-              className="w-full sm:w-auto"
+              className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm"
             >
               {loading ? "Creating..." : "Create Order"}
             </Button>
           </div>
         </form>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 

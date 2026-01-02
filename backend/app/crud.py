@@ -92,6 +92,7 @@ def create_work_order(db: Session, work_order: schemas.WorkOrderCreate) -> model
         expected_delivery_date=work_order.expected_delivery_date,
         description=work_order.description,
         notes=work_order.notes,
+        image_path=work_order.image_path,
         status=work_order.status,
         total=work_order.total or 0.0,
         paid=work_order.paid or 0.0,
@@ -118,15 +119,11 @@ def update_work_order(db: Session, order_id: int, work_order_update: schemas.Wor
     db_work_order = get_work_order(db, order_id)
     if db_work_order:
         update_data = work_order_update.dict(exclude_unset=True)
-        
+
         # Track changes for history note
         old_total = db_work_order.total
         old_paid = db_work_order.paid
-        
-        # Handle due_cleared logic
-        if update_data.get('due_cleared') and not db_work_order.due_cleared:
-            update_data['paid'] = db_work_order.total
-        
+
         # Apply updates
         for field, value in update_data.items():
             setattr(db_work_order, field, value)
@@ -225,10 +222,7 @@ def get_overdue_work_orders(db: Session) -> List[models.WorkOrder]:
     return db.query(models.WorkOrder).options(joinedload(models.WorkOrder.client)).filter(
         and_(
             models.WorkOrder.expected_delivery_date < now,
-            models.WorkOrder.status.notin_([
-                models.OrderStatus.DELIVERED_FULLY_PAID,
-                models.OrderStatus.DELIVERED_PAYMENT_PENDING
-            ])
+            models.WorkOrder.status != models.OrderStatus.DELIVERED
         )
     ).all()
 
@@ -240,42 +234,30 @@ def get_orders_due_in_one_day(db: Session) -> List[models.WorkOrder]:
         and_(
             models.WorkOrder.expected_delivery_date >= now,
             models.WorkOrder.expected_delivery_date <= tomorrow,
-            models.WorkOrder.status.notin_([
-                models.OrderStatus.DELIVERED_FULLY_PAID,
-                models.OrderStatus.DELIVERED_PAYMENT_PENDING
-            ])
+            models.WorkOrder.status != models.OrderStatus.DELIVERED
         )
     ).all()
 
 def get_active_work_orders(db: Session) -> List[models.WorkOrder]:
     """Get all active (non-delivered) work orders"""
     return db.query(models.WorkOrder).filter(
-        models.WorkOrder.status.notin_([
-            models.OrderStatus.DELIVERED_FULLY_PAID,
-            models.OrderStatus.DELIVERED_PAYMENT_PENDING
-        ])
+        models.WorkOrder.status != models.OrderStatus.DELIVERED
     ).all()
 
 # Dashboard statistics
 def get_dashboard_stats(db: Session) -> dict:
     """Get comprehensive dashboard statistics"""
     total_orders = db.query(models.WorkOrder).count()
-    
+
     active_orders = db.query(models.WorkOrder).filter(
-        models.WorkOrder.status.notin_([
-            models.OrderStatus.DELIVERED_FULLY_PAID,
-            models.OrderStatus.DELIVERED_PAYMENT_PENDING
-        ])
+        models.WorkOrder.status != models.OrderStatus.DELIVERED
     ).count()
-    
+
     overdue_orders = len(get_overdue_work_orders(db))
     orders_due_today = len(get_orders_due_in_one_day(db))
-    
+
     completed_orders = db.query(models.WorkOrder).filter(
-        models.WorkOrder.status.in_([
-            models.OrderStatus.DELIVERED_FULLY_PAID,
-            models.OrderStatus.DELIVERED_PAYMENT_PENDING
-        ])
+        models.WorkOrder.status == models.OrderStatus.DELIVERED
     ).count()
     
     # Calculate revenue and pending payments

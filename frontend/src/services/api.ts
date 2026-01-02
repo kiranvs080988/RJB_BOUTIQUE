@@ -31,7 +31,8 @@ export interface WorkOrder {
   order_date?: string;
   expected_delivery_date: string;
   actual_delivery_date?: string;
-  status: 'Order Placed' | 'Started' | 'Finished' | 'Delivered - Fully Paid' | 'Delivered – Payment Pending';
+  status: 'Order Placed' | 'Started' | 'Finished' | 'Delivered';
+  display_status: string;
   description?: string;
   notes?: string;
   image_path?: string;
@@ -60,7 +61,7 @@ export interface CreateWorkOrderRequest {
   total?: number;
   paid?: number;
   due_cleared?: boolean;
-  status?: 'Order Placed' | 'Started' | 'Finished' | 'Delivered - Fully Paid' | 'Delivered – Payment Pending';
+  status?: 'Order Placed' | 'Started' | 'Finished' | 'Delivered';
 }
 
 export interface DashboardSummary {

@@ -7,8 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { IndianRupee, Calendar, User, FileText, Save, ArrowLeft, Upload, X, Image, ExternalLink, Trash2, History } from "lucide-react";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
+import DashboardLayout from "@/components/layout/DashboardLayout";
 import { apiService, WorkOrder, Client } from "@/services/api";
 import { useToast } from "@/hooks/use-toast";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -39,25 +38,14 @@ const EditOrder = () => {
 
   const statusOptions = [
     "Order Placed",
-    "Started", 
+    "Started",
     "Finished",
-    "Delivered - Fully Paid",
-    "Delivered – Payment Pending"
+    "Delivered"
   ];
 
   useEffect(() => {
     fetchOrderAndClients();
   }, [id]);
-
-  // Effect to handle automatic updates when status changes to "Delivered - Fully Paid"
-  useEffect(() => {
-    if (formData.status === "Delivered - Fully Paid") {
-      setFormData(prev => ({
-        ...prev,
-        due_cleared: true
-      }));
-    }
-  }, [formData.status]);
 
   const fetchOrderAndClients = async () => {
     try {
@@ -208,7 +196,7 @@ const EditOrder = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     // Validation
     if (!formData.client_id || !formData.expected_delivery_date || !formData.description) {
       toast({
@@ -221,7 +209,7 @@ const EditOrder = () => {
 
     try {
       setSaving(true);
-      
+
       const updateData = {
         expected_delivery_date: formData.expected_delivery_date,
         description: formData.description,
@@ -254,44 +242,33 @@ const EditOrder = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-background">
-        <Header />
-        <main className="container mx-auto px-4 py-8">
-          <div className="flex items-center justify-center h-64">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto"></div>
-              <p className="mt-4 text-muted-foreground">Loading order details...</p>
-            </div>
+      <DashboardLayout>
+        <div className="flex items-center justify-center h-96">
+          <div className="text-center space-y-4">
+            <div className="w-12 h-12 border-4 border-gray-200 border-t-purple-600 rounded-full animate-spin mx-auto"></div>
+            <p className="text-gray-600">Loading order details...</p>
           </div>
-        </main>
-        <Footer />
-      </div>
+        </div>
+      </DashboardLayout>
     );
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      <Header />
-      
-      <main className="container mx-auto px-4 py-8">
+    <DashboardLayout>
+      <div className="max-w-4xl mx-auto space-y-6">
         {/* Page Header */}
-        <div className="flex items-center gap-4 mb-8">
+        <div className="flex items-center gap-4">
           <Button
             variant="outline"
             onClick={() => navigate("/orders")}
-            className="flex items-center gap-2"
+            className="flex items-center gap-2 rounded-lg"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Orders
           </Button>
           <div>
-            <h1 className="text-4xl md:text-5xl font-display font-semibold">
-              Edit Order
-              <span className="text-gradient"> #{id}</span>
-            </h1>
-            <p className="text-lg text-muted-foreground mt-2">
-              Update work order details and billing information
-            </p>
+            <h1 className="text-3xl font-semibold text-gray-900">Edit Order #{id}</h1>
+            <p className="text-gray-600 mt-1">Update work order details and billing information</p>
           </div>
         </div>
 
@@ -303,7 +280,7 @@ const EditOrder = () => {
           <TabsContent value="details">
             <form onSubmit={handleSubmit} className="grid gap-8 mt-4">
               {/* Client Information */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <User className="w-5 h-5" />
@@ -330,7 +307,7 @@ const EditOrder = () => {
               </Card>
 
               {/* Order Details */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="w-5 h-5" />
@@ -498,7 +475,7 @@ const EditOrder = () => {
               </Card>
 
               {/* Billing Information */}
-              <Card className="border-0 shadow-soft">
+              <Card className="border-0 shadow-md">
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <IndianRupee className="w-5 h-5" />
@@ -540,17 +517,22 @@ const EditOrder = () => {
                         />
                       </div>
                     </div>
+                  </div>
 
-                    <div className="flex items-center space-x-2">
+                  {/* Mark as Fully Paid Button - Only show when there's an outstanding balance */}
+                  {parseFloat(formData.total || "0") > parseFloat(formData.paid || "0") && (
+                    <div className="flex items-center pt-2">
                       <Button
                         type="button"
-                        onClick={() => handleInputChange("due_cleared", !formData.due_cleared)}
-                        variant={"outline"}
+                        onClick={() => handleInputChange("paid", formData.total)}
+                        variant="outline"
+                        className="flex items-center gap-2"
                       >
-                        {formData.due_cleared ? "Payment Cleared" : "Mark as Fully Paid"}
+                        <IndianRupee className="w-4 h-4" />
+                        Mark as Fully Paid
                       </Button>
                     </div>
-                  </div>
+                  )}
                 </CardContent>
               </Card>
 
@@ -558,21 +540,19 @@ const EditOrder = () => {
               <div className="flex gap-4">
                 <Button
                   type="submit"
-                  variant="luxury"
-                  size="lg"
                   disabled={saving}
-                  className="flex items-center gap-2"
+                  className="bg-purple-600 hover:bg-purple-700 text-white px-6 h-11 rounded-lg shadow-sm flex items-center gap-2"
                 >
                   <Save className="w-5 h-5" />
                   {saving ? "Updating..." : "Update Order"}
                 </Button>
-                
+
                 <Button
                   type="button"
                   variant="outline"
-                  size="lg"
                   onClick={() => navigate("/orders")}
                   disabled={saving}
+                  className="rounded-lg"
                 >
                   Cancel
                 </Button>
@@ -580,7 +560,7 @@ const EditOrder = () => {
             </form>
           </TabsContent>
           <TabsContent value="history">
-            <Card className="border-0 shadow-soft">
+            <Card className="border-0 shadow-md">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <History className="w-5 h-5" />
@@ -603,10 +583,8 @@ const EditOrder = () => {
             </Card>
           </TabsContent>
         </Tabs>
-      </main>
-
-      <Footer />
-    </div>
+      </div>
+    </DashboardLayout>
   );
 };
 
